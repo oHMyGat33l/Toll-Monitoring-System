@@ -67,7 +67,7 @@ class LaporanController extends Controller
         $request->validate([
             'gerbang_id' => 'required',
             'tanggal' => 'required|date',
-            'shift' => 'required',
+            'shift' => 'required|integer|in:1,2,3',
 
             'gol1_masuk' => 'required|integer|min:0',
             'gol2_masuk' => 'required|integer|min:0',
@@ -171,6 +171,23 @@ class LaporanController extends Controller
     {
         $laporan = LaporanHarian::findOrFail($id);
 
+        $request->validate([
+            'gerbang_id' => 'required',
+            'tanggal' => 'required|date',
+            'shift' => 'required|integer|in:1,2,3',
+
+            'gol1_masuk' => 'required|integer|min:0',
+            'gol2_masuk' => 'required|integer|min:0',
+            'gol3_masuk' => 'required|integer|min:0',
+            'gol4_masuk' => 'required|integer|min:0',
+            'gol5_masuk' => 'required|integer|min:0',
+
+            'gol1_keluar' => 'required|integer|min:0',
+            'gol2_keluar' => 'required|integer|min:0',
+            'gol3_keluar' => 'required|integer|min:0',
+            'gol4_keluar' => 'required|integer|min:0',
+            'gol5_keluar' => 'required|integer|min:0',
+        ]);
         $totalMasuk =
             $request->gol1_masuk +
             $request->gol2_masuk +

@@ -20,7 +20,7 @@ class RoleMiddleware
     {
         // 1. Cek apakah user sudah login atau belum
         if (!Auth::check()) {
-            return redirect()->route('login.form');
+            return redirect()->route('login');
         }
 
         // 2. Cek apakah role user sesuai dengan role yang diizinkan

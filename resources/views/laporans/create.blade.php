@@ -99,13 +99,13 @@
                                             <td class="px-4 py-3">
                                                 <input type="number" id="gol{{ $i }}_masuk"
                                                     name="gol{{ $i }}_masuk"
-                                                    value="{{ old('gol' . $i . '_masuk', 0) }}" min="0" required
+                                                    value="{{ old('gol' . $i . '_masuk', ) }}" min="0" required
                                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none" />
                                             </td>
                                             <td class="px-4 py-3">
                                                 <input type="number" id="gol{{ $i }}_keluar"
                                                     name="gol{{ $i }}_keluar"
-                                                    value="{{ old('gol' . $i . '_keluar', 0) }}" min="0" required
+                                                    value="{{ old('gol' . $i . '_keluar', ) }}" min="0" required
                                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none" />
                                             </td>
                                         </tr>
@@ -135,4 +135,18 @@
             </div>
         </div>
     </div>
+
+    <!-- Script Tambahan untuk Mencegah Double Click / Double Submission -->
+    <script>
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            
+            // Nonaktifkan tombol segera setelah diklik pertama kali
+            btn.disabled = true;
+            
+            // Ubah teks dan visual tombol agar user tahu data sedang dikirim
+            btn.innerText = 'Menyimpan...';
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+    </script>
 @endsection

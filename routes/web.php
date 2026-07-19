@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth; // <-- Tambahkan import ini di atas
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
@@ -10,8 +11,17 @@ use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ExportController;
 
-// Redirect ke Login
+// REVISI: Cek status login terlebih dahulu sebelum me-redirect
 Route::get('/', function () {
+    if (Auth::check()) {
+        // Jika sudah login, langsung oper ke dashboard masing-masing role
+        if (Auth::user()->role === 'supervisor') {
+            return redirect()->route('dashboard.supervisor');
+        }
+        return redirect()->route('dashboard.manager');
+    }
+
+    // Jika belum login, baru lempar ke halaman login
     return redirect()->route('login');
 });
 

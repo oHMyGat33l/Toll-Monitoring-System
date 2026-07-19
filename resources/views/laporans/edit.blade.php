@@ -139,4 +139,18 @@
             </div>
         </div>
     </div>
+
+    <!-- Script Tambahan untuk Mencegah Double Click / Double Submission -->
+    <script>
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            
+            // Nonaktifkan tombol segera setelah diklik pertama kali
+            btn.disabled = true;
+            
+            // Ubah teks dan visual tombol agar user tahu data sedang diupdate
+            btn.innerText = 'Mengupdate...';
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+    </script>
 @endsection

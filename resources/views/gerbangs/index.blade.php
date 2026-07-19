@@ -10,7 +10,7 @@
         <p class="text-sm text-gray-500 mt-1">Kelola data gerbang tol</p>
     </div>
     @if(auth()->user()->isManager())
-    <button onclick="openModal('createModal')" class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+    <button onclick="openModal('createModal')" class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
         </svg>
@@ -59,7 +59,7 @@
     </div>
 </div>
 
-<!-- Modals (Create & Edit) similar structure to users -->
+<!-- Create Modal -->
 <div id="createModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-lg w-full max-w-md">
         <div class="flex items-center justify-between p-6 border-b">
@@ -69,17 +69,18 @@
         <form action="{{ route('gerbangs.store') }}" method="POST" class="p-6">
             @csrf
             <div class="space-y-4">
-                <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Gerbang</label><input type="text" name="nama_gerbang" required class="w-full px-4 py-2 border rounded-lg" placeholder=""></div>
-                <div><label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label><input type="text" name="lokasi" required class="w-full px-4 py-2 border rounded-lg" placeholder=""></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Gerbang</label><input type="text" name="nama_gerbang" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" placeholder=""></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label><input type="text" name="lokasi" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" placeholder=""></div>
             </div>
             <div class="flex gap-3 mt-6">
-                <button type="button" onclick="closeModal('createModal')" class="flex-1 px-4 py-2 border rounded-lg">Batal</button>
-                <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg">Simpan</button>
+                <button type="button" onclick="closeModal('createModal')" class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">Batal</button>
+                <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Simpan</button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- Edit Modal -->
 <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-lg w-full max-w-md">
         <div class="flex items-center justify-between p-6 border-b">
@@ -90,12 +91,12 @@
             @csrf
             @method('PUT')
             <div class="space-y-4">
-                <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Gerbang</label><input type="text" name="nama_gerbang" id="editNama" required class="w-full px-4 py-2 border rounded-lg"></div>
-                <div><label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label><input type="text" name="lokasi" id="editLokasi" required class="w-full px-4 py-2 border rounded-lg"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Gerbang</label><input type="text" name="nama_gerbang" id="editNama" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label><input type="text" name="lokasi" id="editLokasi" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"></div>
             </div>
             <div class="flex gap-3 mt-6">
-                <button type="button" onclick="closeModal('editModal')" class="flex-1 px-4 py-2 border rounded-lg">Batal</button>
-                <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg">Update</button>
+                <button type="button" onclick="closeModal('editModal')" class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">Batal</button>
+                <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Update</button>
             </div>
         </form>
     </div>
@@ -112,5 +113,24 @@ function openEditModal(id, nama_gerbang, lokasi) {
     document.getElementById('editLokasi').value = lokasi;
     openModal('editModal');
 }
+
+// Script Tambahan untuk Mencegah Double Submit pada Tombol Simpan/Update Gerbang
+document.querySelectorAll('#createModal form, #editForm').forEach(form => {
+    form.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            // Menyesuaikan perubahan teks tombol secara dinamis
+            const currentText = btn.innerText.trim();
+            if (currentText === 'Simpan') {
+                btn.innerText = 'Menyimpan...';
+            } else if (currentText === 'Update') {
+                btn.innerText = 'Mengupdate...';
+            }
+        }
+    });
+});
 </script>
 @endpush

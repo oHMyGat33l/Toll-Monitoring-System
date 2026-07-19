@@ -17,8 +17,15 @@ class DashboardController extends Controller
         $tanggalSelesai = $request->input('tanggal_selesai', Carbon::today()->toDateString());
 
         // Cari tanggal kemarin untuk perbandingan tren card
-        $kemarinMulai = Carbon::parse($tanggalMulai)->subDay()->toDateString();
-        $kemarinSelesai = Carbon::parse($tanggalSelesai)->subDay()->toDateString();
+        $mulai = Carbon::parse($tanggalMulai);
+        $selesai = Carbon::parse($tanggalSelesai);
+
+        // Lama rentang hari
+        $jumlahHari = $mulai->diffInDays($selesai) + 1;
+
+        // Periode sebelumnya
+        $kemarinMulai = $mulai->copy()->subDays($jumlahHari)->toDateString();
+        $kemarinSelesai = $selesai->copy()->subDays($jumlahHari)->toDateString();
 
         // Query data periode terpilih
         $totalKeseluruhanHariIni = LaporanHarian::whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai])->sum('total_keseluruhan') ?? 0;

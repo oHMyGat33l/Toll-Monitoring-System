@@ -247,7 +247,7 @@
                         Batal
                     </button>
 
-                    <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg">
+                    <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                         Update
                     </button>
                 </div>
@@ -328,5 +328,26 @@
             document.getElementById('resetUserName').textContent = nama;
             openModal('resetModal');
         }
+
+        // Script Tambahan untuk Mencegah Double Submit pada Tombol Simpan/Update/Reset
+        document.querySelectorAll('#createModal form, #editForm, #resetForm').forEach(form => {
+            form.addEventListener('submit', function() {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    
+                    // Menyesuaikan perubahan teks tombol secara dinamis
+                    const currentText = btn.innerText.trim();
+                    if (currentText === 'Simpan') {
+                        btn.innerText = 'Menyimpan...';
+                    } else if (currentText === 'Update') {
+                        btn.innerText = 'Mengupdate...';
+                    } else if (currentText === 'Reset Password') {
+                        btn.innerText = 'Memproses...';
+                    }
+                }
+            });
+        });
     </script>
 @endpush

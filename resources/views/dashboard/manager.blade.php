@@ -35,23 +35,6 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-4 md:mb-6">
-        <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-            <div class="flex items-start justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 mb-2">Total Kendaraan</p>
-                    <h3 class="text-3xl font-bold text-gray-800">{{ number_format($stats['total_keseluruhan']) }}</h3>
-                    <p class="text-sm mt-2 {{ $stats['tren_keseluruhan']['warna'] }}">
-                        {{ $stats['tren_keseluruhan']['teks'] }}
-                    </p>
-                </div>
-                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
 
         <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
             <div class="flex items-start justify-between">
@@ -61,13 +44,6 @@
                     <p class="text-sm mt-2 {{ $stats['tren_masuk']['warna'] }}">
                         {{ $stats['tren_masuk']['teks'] }}
                     </p>
-                </div>
-                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                        </path>
-                    </svg>
                 </div>
             </div>
         </div>
@@ -81,15 +57,21 @@
                         {{ $stats['tren_keluar']['teks'] }}
                     </p>
                 </div>
-                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                        </path>
-                    </svg>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 mb-2">Total Kendaraan</p>
+                    <h3 class="text-3xl font-bold text-gray-800">{{ number_format($stats['total_keseluruhan']) }}</h3>
+                    <p class="text-sm mt-2 {{ $stats['tren_keseluruhan']['warna'] }}">
+                        {{ $stats['tren_keseluruhan']['teks'] }}
+                    </p>
                 </div>
             </div>
         </div>
+
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
@@ -133,64 +115,69 @@
         </div>
     </div>
 
-<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-    <div class="px-4 py-4 md:px-6 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-        <div>
-            <h3 class="text-base font-semibold text-gray-800">5 Aktivitas Laporan Terbaru</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Data masuk khusus hari ini</p>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-4 py-4 md:px-6 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+            <div>
+                <h3 class="text-base font-semibold text-gray-800">5 Aktivitas Laporan Terbaru</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Data masuk khusus hari ini</p>
+            </div>
+            <span class="text-xs bg-blue-100 text-blue-800 font-medium px-2.5 py-0.5 rounded-full animate-pulse">Realtime
+                Log</span>
         </div>
-        <span class="text-xs bg-blue-100 text-blue-800 font-medium px-2.5 py-0.5 rounded-full animate-pulse">Realtime Log</span>
-    </div>
-    
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-600">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
-                <tr>
-                    <th class="px-6 py-3">Tanggal Laporan</th>
-                    <th class="px-6 py-3">Nama Gerbang</th>
-                    <th class="px-6 py-3 text-center">Shift</th>
-                    <th class="px-6 py-3 text-right">Total Masuk</th>
-                    <th class="px-6 py-3 text-right">Total Keluar</th>
-                    <th class="px-6 py-3 text-right font-bold text-gray-900">Grand Total</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse($laporanTerbaru as $lap)
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
-                            {{ \Carbon\Carbon::parse($lap->tanggal)->translatedFormat('d M Y') }}
-                            <span class="text-xs text-gray-400 block">{{ $lap->created_at->format('H:i') }} WIB</span>
-                        </td>
-                        <td class="px-6 py-4">{{ $lap->gerbang->nama_gerbang ?? 'Gerbang ' . $lap->gerbang_id }}</td>
-                        <td class="px-6 py-4 text-center">
-                            <span class="px-2 py-1 text-xs font-semibold rounded bg-purple-50 text-purple-700 border border-purple-200">
-                                {{ $lap->shift }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-right text-green-600 font-medium">
-                            {{ number_format($lap->total_masuk) }}
-                        </td>
-                        <td class="px-6 py-4 text-right text-amber-600 font-medium">
-                            {{ number_format($lap->total_keluar) }}
-                        </td>
-                        <td class="px-6 py-4 text-right font-bold text-blue-600">
-                            {{ number_format($lap->total_keseluruhan) }}
-                        </td>
-                    </tr>
-                @empty
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-600">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
                     <tr>
-                        <td colspan="6" class="px-6 py-12 text-center text-gray-400">
-                            <svg class="w-8 h-8 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                            </svg>
-                            Belum ada aktivitas data laporan yang masuk hari ini.
-                        </td>
+                        <th class="px-6 py-3">Tanggal Laporan</th>
+                        <th class="px-6 py-3">Nama Gerbang</th>
+                        <th class="px-6 py-3 text-center">Shift</th>
+                        <th class="px-6 py-3 text-right">Total Masuk</th>
+                        <th class="px-6 py-3 text-right">Total Keluar</th>
+                        <th class="px-6 py-3 text-right font-bold text-gray-900">Grand Total</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    @forelse($laporanTerbaru as $lap)
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                                {{ \Carbon\Carbon::parse($lap->tanggal)->translatedFormat('d M Y') }}
+                                <span class="text-xs text-gray-400 block">{{ $lap->created_at->format('H:i') }} WIB</span>
+                            </td>
+                            <td class="px-6 py-4">{{ $lap->gerbang->nama_gerbang ?? 'Gerbang ' . $lap->gerbang_id }}</td>
+                            <td class="px-6 py-4 text-center">
+                                <span
+                                    class="px-2 py-1 text-xs font-semibold rounded bg-purple-50 text-purple-700 border border-purple-200">
+                                    {{ $lap->shift }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right text-green-600 font-medium">
+                                {{ number_format($lap->total_masuk) }}
+                            </td>
+                            <td class="px-6 py-4 text-right text-amber-600 font-medium">
+                                {{ number_format($lap->total_keluar) }}
+                            </td>
+                            <td class="px-6 py-4 text-right font-bold text-blue-600">
+                                {{ number_format($lap->total_keseluruhan) }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                                <svg class="w-8 h-8 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                                    </path>
+                                </svg>
+                                Belum ada aktivitas data laporan yang masuk hari ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
 
 @endsection
 
