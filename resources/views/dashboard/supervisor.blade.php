@@ -179,11 +179,11 @@
                         <select name="filter_shift"
                             class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-600">
                             <option value="">Semua Shift</option>
-                            <option value="1" {{ request('filter_shift') == '1' ? 'selected' : '' }}>Shift 1 (Pagi)
+                            <option value="1" {{ request('filter_shift') == '1' ? 'selected' : '' }}>Shift 1 (1)
                             </option>
-                            <option value="2" {{ request('filter_shift') == '2' ? 'selected' : '' }}>Shift 2 (Siang)
+                            <option value="2" {{ request('filter_shift') == '2' ? 'selected' : '' }}>Shift 2 (2)
                             </option>
-                            <option value="3" {{ request('filter_shift') == '3' ? 'selected' : '' }}>Shift 3 (Malam)
+                            <option value="3" {{ request('filter_shift') == '3' ? 'selected' : '' }}>Shift 3 (3)
                             </option>
                         </select>
                     </div>

@@ -147,7 +147,7 @@
                             <td class="px-6 py-4">{{ $lap->gerbang->nama_gerbang ?? 'Gerbang ' . $lap->gerbang_id }}</td>
                             <td class="px-6 py-4 text-center">
                                 <span
-                                    class="px-2 py-1 text-xs font-semibold rounded bg-purple-50 text-purple-700 border border-purple-200">
+                                    class="px-2 py-1 text-xs font-semibold rounded bg-purple-50 text-purple-700 border border-purple-200"> Shift
                                     {{ $lap->shift }}
                                 </span>
                             </td>

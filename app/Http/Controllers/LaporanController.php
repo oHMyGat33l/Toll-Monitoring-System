@@ -80,7 +80,19 @@ class LaporanController extends Controller
             'gol3_keluar' => 'required|integer|min:0',
             'gol4_keluar' => 'required|integer|min:0',
             'gol5_keluar' => 'required|integer|min:0',
+
+
         ]);
+        $isDuplicate = LaporanHarian::where('gerbang_id', $request->gerbang_id)
+            ->where('tanggal', $request->tanggal)
+            ->where('shift', $request->shift)
+            ->exists();
+
+        if ($isDuplicate) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['shift' => 'Laporan untuk gerbang dan shift ini sudah terisi pada tanggal tersebut.']);
+        }
 
         $totalMasuk =
             $request->gol1_masuk +
@@ -188,6 +200,20 @@ class LaporanController extends Controller
             'gol4_keluar' => 'required|integer|min:0',
             'gol5_keluar' => 'required|integer|min:0',
         ]);
+
+        // Cek duplikat, tapi kecualikan ID laporan yang sedang diubah saat ini ($id)
+        $isDuplicate = LaporanHarian::where('gerbang_id', $request->gerbang_id)
+            ->where('tanggal', $request->tanggal)
+            ->where('shift', $request->shift)
+            ->where('id', '!=', $id)
+            ->exists();
+
+        if ($isDuplicate) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['shift' => 'Laporan untuk gerbang dan shift ini sudah terisi pada tanggal tersebut.']);
+        }
+
         $totalMasuk =
             $request->gol1_masuk +
             $request->gol2_masuk +
