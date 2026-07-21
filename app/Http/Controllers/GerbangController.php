@@ -11,14 +11,14 @@ class GerbangController extends Controller
 {
     public function index()
     {
-        $gerbangs = Gerbang::orderBy('nama_gerbang')->get();
+        $gerbangs = Gerbang::latest()->get();
         return view('gerbangs.index', compact('gerbangs'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_gerbang' => 'required|max:100',
+            'nama_gerbang' => 'required|max:100|unique:gerbang,nama_gerbang',
             'lokasi' => 'required|max:255',
         ]);
 
@@ -35,7 +35,7 @@ class GerbangController extends Controller
     {
         $gerbang = Gerbang::findOrFail($id);
         $validated = $request->validate([
-            'nama_gerbang' => 'required|max:100',
+            'nama_gerbang' => 'required|max:100|unique:gerbang,nama_gerbang,' . $gerbang->id,
             'lokasi' => 'required|max:255',
         ]);
 

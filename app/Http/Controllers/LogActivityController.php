@@ -64,7 +64,7 @@ class LogActivityController extends Controller
         }
 
         // 7. Ambil dengan pagination (15 data per halaman) & kunci parameter filter di URL
-        $logs = $query->latest('created_at')->paginate(15)->appends($request->query());
+        $logs = $query->latest('created_at')->get();
 
         // 8. Kirim semua data ke view
         return view('logs.index', compact('logs', 'totalCreate', 'totalUpdate', 'totalDelete', 'totalLogin'));

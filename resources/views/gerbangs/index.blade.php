@@ -20,10 +20,25 @@
 </div>
 
 <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <!-- Header Tabel + Input Search -->
+    <div class="p-4 md:p-6 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <h3 class="text-base md:text-lg font-semibold text-gray-800">Daftar Gerbang</h3>
+        
+        <!-- Input Pencarian -->
+        <div class="relative w-full sm:w-64">
+            <input type="text" id="searchInput" placeholder="Cari nama gerbang, lokasi..."
+                class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </div>
+    </div>
+
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead class="bg-gray-50">
                 <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Gerbang</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
                     @if(auth()->user()->isManager())
@@ -31,9 +46,10 @@
                     @endif
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody id="gerbangsTableBody" class="bg-white divide-y divide-gray-200">
                 @foreach($gerbangs as $gerbang)
                 <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $loop->iteration }}</td>
                     <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $gerbang->nama_gerbang }}</td>
                     <td class="px-6 py-4 text-sm text-gray-600">{{ $gerbang->lokasi }}</td>
                     @if(auth()->user()->isManager())
@@ -114,6 +130,28 @@ function openEditModal(id, nama_gerbang, lokasi) {
     openModal('editModal');
 }
 
+// Script Live Search Table Gerbang
+const searchInput = document.getElementById('searchInput');
+const gerbangsTableBody = document.getElementById('gerbangsTableBody');
+
+if (searchInput && gerbangsTableBody) {
+    searchInput.addEventListener('input', function() {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = gerbangsTableBody.querySelectorAll('tr');
+
+        rows.forEach(row => {
+            const nama = row.cells[1]?.textContent.toLowerCase() || '';
+            const lokasi = row.cells[2]?.textContent.toLowerCase() || '';
+
+            if (nama.includes(keyword) || lokasi.includes(keyword)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+}
+
 // Script Tambahan untuk Mencegah Double Submit pada Tombol Simpan/Update Gerbang
 document.querySelectorAll('#createModal form, #editForm').forEach(form => {
     form.addEventListener('submit', function() {
@@ -122,7 +160,6 @@ document.querySelectorAll('#createModal form, #editForm').forEach(form => {
             btn.disabled = true;
             btn.classList.add('opacity-50', 'cursor-not-allowed');
             
-            // Menyesuaikan perubahan teks tombol secara dinamis
             const currentText = btn.innerText.trim();
             if (currentText === 'Simpan') {
                 btn.innerText = 'Menyimpan...';

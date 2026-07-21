@@ -15,7 +15,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::oldest()->get();
+        $users = User::latest()->get();
 
         $resetRequests = PasswordReset::with('user')
             ->pending()

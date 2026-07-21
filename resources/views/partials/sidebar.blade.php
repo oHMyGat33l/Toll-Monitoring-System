@@ -6,10 +6,11 @@
 <div class="w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-50 transform transition-transform duration-300 ease-in-out"
     :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
 
-    <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+    <!-- DISESUAIKAN: Menggunakan h-16 dan padding vertikal yang sinkron dengan navbar -->
+    <div class="h-16 px-6 border-b border-gray-200 flex items-center justify-between">
         <div>
-            <h1 class="text-xl font-bold text-blue-600">Toll Monitor</h1>
-            <p class="text-sm text-gray-500 mt-1">Manager Dashboard</p>
+            <h1 class="text-xl font-bold text-blue-600 leading-tight">Toll Monitor</h1>
+            <p class="text-xs text-gray-500">Manager Dashboard</p>
         </div>
         <button @click="sidebarOpen = false" class="lg:hidden p-1 hover:bg-gray-100 rounded-lg">
             <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

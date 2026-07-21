@@ -38,8 +38,11 @@ class LaporanController extends Controller
             $query->where('shift', $request->shift);
         }
 
-        // 6. Ambil hasil data akhir dengan pagination
-        $laporans = $query->latest()->paginate(10);
+        $laporans = $query->orderBy('tanggal', 'desc')
+            ->orderBy('shift', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         $gerbangs = Gerbang::all();
 
         return view('laporans.index', compact('laporans', 'gerbangs'));
@@ -51,7 +54,7 @@ class LaporanController extends Controller
     public function create()
     {
         // Ambil semua data gerbang untuk dropdown form
-        $gerbangs = Gerbang::all();
+        $gerbangs = Gerbang::orderBy('nama_gerbang')->get();
 
         // Ambil gerbang_id milik supervisor yang sedang login
         $userGerbangId = Auth::user()->gerbang_id;
@@ -80,9 +83,8 @@ class LaporanController extends Controller
             'gol3_keluar' => 'required|integer|min:0',
             'gol4_keluar' => 'required|integer|min:0',
             'gol5_keluar' => 'required|integer|min:0',
-
-
         ]);
+
         $isDuplicate = LaporanHarian::where('gerbang_id', $request->gerbang_id)
             ->where('tanggal', $request->tanggal)
             ->where('shift', $request->shift)
@@ -158,7 +160,6 @@ class LaporanController extends Controller
     public function show($id)
     {
         $laporan = LaporanHarian::findOrFail($id);
-        // Pastikan view 'laporans.show' hanya berisi konten modalnya saja (tanpa @extends('layouts.appspv'))
         return view('laporans.show', compact('laporan'));
     }
 
@@ -211,7 +212,7 @@ class LaporanController extends Controller
         if ($isDuplicate) {
             return redirect()->back()
                 ->withInput()
-                ->withErrors(['shift' => 'Laporan untuk gerbang dan shift ini sudah terisi pada tanggal tersebut.']);
+                ->withErrors(['shift' => 'Update Data Gagal, Laporan untuk gerbang dan shift ini sudah terisi pada tanggal tersebut.']);
         }
 
         $totalMasuk =

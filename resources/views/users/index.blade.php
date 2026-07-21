@@ -67,9 +67,20 @@
 
     <!-- Users Table -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div class="p-4 md:p-6 border-b border-gray-200">
+        <!-- Header Tabel + Input Search -->
+        <div class="p-4 md:p-6 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h3 class="text-base md:text-lg font-semibold text-gray-800">Daftar User</h3>
+            
+            <!-- Input Pencarian -->
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="searchInput" placeholder="Cari nama, username, role..."
+                    class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all">
+                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
         </div>
+
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50">
@@ -81,7 +92,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
+                <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200">
                     @foreach ($users as $user)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $loop->iteration }}</td>
@@ -95,7 +106,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex gap-2">
                                     <button
-                                        onclick="openEditModal({{ $user->id }}, '{{ $user->nama }}', '{{ $user->username }}')"
+                                        onclick="openEditModal({{ $user->id }}, '{{ $user->nama }}', '{{ $user->username }}', '{{ $user->role }}')"
                                         class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -175,7 +186,6 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
-
                         <select name="role" required
                             class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600">
                             <option value="">-- Pilih Role --</option>
@@ -199,8 +209,7 @@
         <div class="bg-white rounded-lg w-full max-w-md">
             <div class="flex items-center justify-between p-6 border-b">
                 <h3 class="text-lg font-semibold">Edit User</h3>
-
-                <button onclick="closeModal('editModal')" type="button">
+                <button onclick="closeModal('editModal')" type="button" class="p-1 hover:bg-gray-100 rounded-lg">
                     ✕
                 </button>
             </div>
@@ -210,43 +219,31 @@
                 @method('PUT')
 
                 <div class="space-y-4">
-
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Nama Lengkap
-                        </label>
-
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
                         <input type="text" name="nama" id="editName" required
                             class="w-full px-4 py-2 border rounded-lg">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Username
-                        </label>
-
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
                         <input type="text" name="username" id="editUsername" required
                             class="w-full px-4 py-2 border rounded-lg">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Role
-                        </label>
-
-                        <select name="role" id="editRole" class="w-full px-4 py-2 border rounded-lg">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                        <select name="role" id="editRole" required class="w-full px-4 py-2 border rounded-lg">
                             <option value="manager">Manager</option>
                             <option value="supervisor">Supervisor</option>
                         </select>
                     </div>
-
                 </div>
 
                 <div class="flex gap-3 mt-6">
                     <button type="button" onclick="closeModal('editModal')" class="flex-1 px-4 py-2 border rounded-lg">
                         Batal
                     </button>
-
                     <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                         Update
                     </button>
@@ -316,10 +313,15 @@
             document.getElementById(id).classList.add('hidden');
         }
 
-        function openEditModal(id, nama, username) {
+        function openEditModal(id, nama, username, role) {
             document.getElementById('editForm').action = `/users/${id}`;
             document.getElementById('editName').value = nama;
             document.getElementById('editUsername').value = username;
+            
+            if (role) {
+                document.getElementById('editRole').value = role.toLowerCase();
+            }
+            
             openModal('editModal');
         }
 
@@ -329,7 +331,30 @@
             openModal('resetModal');
         }
 
-        // Script Tambahan untuk Mencegah Double Submit pada Tombol Simpan/Update/Reset
+        // Script Live Search Table User
+        const searchInput = document.getElementById('searchInput');
+        const userTableBody = document.getElementById('usersTableBody');
+
+        if (searchInput && userTableBody) {
+            searchInput.addEventListener('input', function() {
+                const keyword = this.value.toLowerCase().trim();
+                const rows = userTableBody.querySelectorAll('tr');
+
+                rows.forEach(row => {
+                    const nama = row.cells[1]?.textContent.toLowerCase() || '';
+                    const username = row.cells[2]?.textContent.toLowerCase() || '';
+                    const role = row.cells[3]?.textContent.toLowerCase() || '';
+
+                    if (nama.includes(keyword) || username.includes(keyword) || role.includes(keyword)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Script Mencegah Double Submit
         document.querySelectorAll('#createModal form, #editForm, #resetForm').forEach(form => {
             form.addEventListener('submit', function() {
                 const btn = this.querySelector('button[type="submit"]');
@@ -337,7 +362,6 @@
                     btn.disabled = true;
                     btn.classList.add('opacity-50', 'cursor-not-allowed');
                     
-                    // Menyesuaikan perubahan teks tombol secara dinamis
                     const currentText = btn.innerText.trim();
                     if (currentText === 'Simpan') {
                         btn.innerText = 'Menyimpan...';

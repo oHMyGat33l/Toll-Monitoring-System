@@ -163,25 +163,42 @@ class DashboardController extends Controller
         ));
     }
 
-    public function supervisor(Request $request)
+public function supervisor(Request $request)
     {
-        // 1. Ambil data dasar berdasarkan user_id supervisor yang login
+        // 1. Query dasar berdasarkan user_id supervisor yang login
         $query = LaporanHarian::where('user_id', Auth::id())->with('gerbang');
 
-        // ---- [1] FILTER TANGGAL ----
+        // Ambil daftar gerbang untuk dropdown filter
+        $gerbangs = Gerbang::orderBy('nama_gerbang', 'asc')->get();
+
+        // ---- [1] FITUR PENCARIAN (SEARCH / LIVE SEARCH) ----
+        if ($request->filled('search')) {
+            $searchTerm = trim($request->search);
+
+            $query->where(function ($q) use ($searchTerm) {
+                // Cari berdasarkan Nama Gerbang
+                $q->whereHas('gerbang', function ($qGerbang) use ($searchTerm) {
+                    $qGerbang->where('nama_gerbang', 'LIKE', '%' . $searchTerm . '%');
+                })
+                // Atau cari berdasarkan kolom shift
+                ->orWhere('shift', 'LIKE', '%' . $searchTerm . '%');
+            });
+        }
+
+        // ---- [2] FILTER TANGGAL ----
         if ($request->filled('filter_tanggal')) {
             $query->whereDate('tanggal', $request->filter_tanggal);
         }
 
-        // ---- [2] FILTER GERBANG TOL ----
+        // ---- [3] FILTER GERBANG TOL ----
         if ($request->filled('filter_gerbang')) {
             $filterGerbang = trim($request->filter_gerbang);
             $query->whereHas('gerbang', function ($q) use ($filterGerbang) {
-                $q->where('nama_gerbang', 'LIKE', '%' . $filterGerbang . '%');
+                $q->where('nama_gerbang', $filterGerbang);
             });
         }
 
-        // ---- [3] FILTER SHIFT (Mode Sapu Jagat) ----
+        // ---- [4] FILTER SHIFT (Mode Sapu Jagat) ----
         if ($request->filled('filter_shift')) {
             $shiftInput = trim($request->filter_shift);
 
@@ -203,25 +220,23 @@ class DashboardController extends Controller
                     ->orWhere('shift', 'LIKE', '%' . $pilihanNamaTeks . '%');
             });
         }
-        // --------------------------------------------------
 
-        // 3. Ambil data hasil filter
-        $laporans = $query->latest('tanggal')->latest('created_at')->get();
+        // 2. Ambil data hasil query filter
+        $laporans = $query->orderBy('tanggal', 'desc')
+            ->orderBy('shift', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        // 4. Hitung Statistik Hari Ini
+        // 3. Hitung Statistik Hari Ini
         $totalHariIni = LaporanHarian::where('user_id', Auth::id())
             ->whereDate('tanggal', Carbon::today()->toDateString())
             ->sum('total_keseluruhan') ?? 0;
-
-        // $totalLaporanHariIni = LaporanHarian::where('user_id', Auth::id())
-        //     ->whereDate('tanggal', Carbon::today()->toDateString())
-        //     ->count();
 
         $stats = [
             'total_keseluruhan' => $totalHariIni,
             'total_laporan_hari_ini' => $laporans->count()
         ];
 
-        return view('dashboard.supervisor', compact('laporans', 'stats'));
+        return view('dashboard.supervisor', compact('laporans', 'stats', 'gerbangs'));
     }
 }

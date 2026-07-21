@@ -2,6 +2,11 @@
 
 @section('title', 'Tambah Laporan - Toll Monitoring System')
 
+@push('styles')
+<!-- Tom Select CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+@endpush
+
 @section('content')
     <div class="min-h-screen bg-gray-50 py-8">
         <div class="max-w-4xl mx-auto px-4">
@@ -37,12 +42,12 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">
                                 Gerbang Tol <span class="text-red-600">*</span>
                             </label>
-                            <select name="gerbang_id" required
+                            <select name="gerbang_id" id="select-gerbang" required
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none">
                                 <option value="">Pilih Gerbang</option>
                                 @foreach ($gerbangs as $gerbang)
                                     <option value="{{ $gerbang->id }}"
-                                        {{ old('gerbang_id', $userGerbangId) == $gerbang->id ? 'selected' : '' }}>
+                                        {{ old('gerbang_id', $userGerbangId ?? '') == $gerbang->id ? 'selected' : '' }}>
                                         {{ $gerbang->nama_gerbang }}
                                     </option>
                                 @endforeach
@@ -99,13 +104,13 @@
                                             <td class="px-4 py-3">
                                                 <input type="number" id="gol{{ $i }}_masuk"
                                                     name="gol{{ $i }}_masuk"
-                                                    value="{{ old('gol' . $i . '_masuk', ) }}" min="0" required
+                                                    value="{{ old('gol' . $i . '_masuk') }}" min="0" required
                                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none" />
                                             </td>
                                             <td class="px-4 py-3">
                                                 <input type="number" id="gol{{ $i }}_keluar"
                                                     name="gol{{ $i }}_keluar"
-                                                    value="{{ old('gol' . $i . '_keluar', ) }}" min="0" required
+                                                    value="{{ old('gol' . $i . '_keluar') }}" min="0" required
                                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none" />
                                             </td>
                                         </tr>
@@ -135,18 +140,35 @@
             </div>
         </div>
     </div>
-
-    <!-- Script Tambahan untuk Mencegah Double Click / Double Submission -->
-    <script>
-        document.querySelector('form').addEventListener('submit', function() {
-            const btn = this.querySelector('button[type="submit"]');
-            
-            // Nonaktifkan tombol segera setelah diklik pertama kali
-            btn.disabled = true;
-            
-            // Ubah teks dan visual tombol agar user tahu data sedang dikirim
-            btn.innerText = 'Menyimpan...';
-            btn.classList.add('opacity-50', 'cursor-not-allowed');
-        });
-    </script>
 @endsection
+
+@push('scripts')
+<!-- Tom Select JS -->
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Inisialisasi Tom Select agar dropdown gerbang bisa diketik & dicari
+        new TomSelect("#select-gerbang", {
+            create: false,
+            sortField: {
+                field: "text",
+                direction: "asc"
+            },
+            placeholder: "Pilih gerbang"
+        });
+
+        // Mencegah Double Click / Double Submission pada Form
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = 'Menyimpan...';
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            });
+        }
+    });
+</script>
+@endpush

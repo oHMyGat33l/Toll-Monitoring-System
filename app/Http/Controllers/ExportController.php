@@ -15,12 +15,19 @@ class ExportController extends Controller
 
     public function download(Request $request)
     {
+        // 1. Validasi input
         $request->validate([
             'tanggal_dari' => 'required|date',
-            'tanggal_sampai' => 'required|date',
-            'format' => 'required'
+            'tanggal_sampai' => 'required|date|after_or_equal:tanggal_dari',
+            'format' => 'required|in:excel,pdf'
+        ], [
+            'tanggal_dari.required' => 'Tanggal dari wajib diisi.',
+            'tanggal_sampai.required' => 'Tanggal sampai wajib diisi.',
+            'tanggal_sampai.after_or_equal' => 'Tanggal sampai tidak boleh kurang dari tanggal dari.',
+            'format.required' => 'Format export wajib dipilih.'
         ]);
 
+        // 2. Query data sesuai rentang tanggal
         $laporans = LaporanHarian::with(['user', 'gerbang'])
             ->whereBetween('tanggal', [
                 $request->tanggal_dari,
@@ -29,7 +36,14 @@ class ExportController extends Controller
             ->orderBy('tanggal', 'asc')
             ->get();
 
-        // 1. FORMAT EXCEL (CSV)
+        // 3. TAMBAHAN: Cek jika data kosong, batalkan export & kirim pesan error
+        if ($laporans->isEmpty()) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Export gagal! Tidak ada data laporan pada rentang tanggal yang dipilih.');
+        }
+
+        // 4. FORMAT EXCEL (CSV)
         if ($request->format == 'excel') {
 
             $filename = 'laporan_kendaraan_' . $request->tanggal_dari . '_sd_' . $request->tanggal_sampai . '.csv';
@@ -91,7 +105,7 @@ class ExportController extends Controller
             return response()->stream($callback, 200, $headers);
         }
 
-        // 2. FIX: FORMAT PDF (Bisa langsung terunduh otomatis)
+        // 5. FORMAT PDF
         if ($request->format == 'pdf') {
             $pdfFilename = 'laporan_kendaraan_' . $request->tanggal_dari . '_sd_' . $request->tanggal_sampai . '.pdf';
 

@@ -10,26 +10,65 @@
         <h2 class="text-xl md:text-2xl font-bold text-gray-800">Data Laporan</h2>
         <p class="text-sm text-gray-500 mt-1">Daftar laporan kendaraan masuk dan keluar</p>
     </div>
-    
-    <div class="flex items-center gap-2 self-end sm:self-auto">
-        {{-- Tombol Reset Cepat (Hanya muncul jika sedang ada filter yang aktif) --}}
-        @if(request()->anyFilled(['tanggal_dari', 'tanggal_sampai', 'gerbang_id', 'shift']))
-            <a href="{{ route('laporans.index') }}" class="text-xs text-red-600 hover:text-red-700 bg-red-50 px-3 py-2 rounded-lg border border-red-200 transition-colors shadow-sm">
-                Clear Filter ✕
-            </a>
-        @endif
+</div>
+
+{{-- Panel Instant Live Search & Filter (Client-Side) --}}
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 mb-6">
+    <form id="filterForm" onsubmit="return false;" class="grid grid-cols-1 md:grid-cols-5 gap-4">
         
-        {{-- Tombol Utama Pemicu Modal Filter --}}
-        <button
-            onclick="openModal('filterModal')"
-            class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-        >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-            </svg>
-            <span class="text-sm font-medium">Filter</span>
-        </button>
-    </div>
+        <!-- Input Pencarian -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Pencarian</label>
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Cari gerbang, user" autocomplete="off"
+                    class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600 transition-all bg-gray-50 focus:bg-white">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tanggal -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Filter Tanggal</label>
+            <input type="date" id="filterTanggal"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600 transition-all bg-gray-50 focus:bg-white">
+        </div>
+
+        <!-- Filter Gerbang -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Filter Gerbang</label>
+            <select id="filterGerbang"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600 transition-all bg-gray-50 focus:bg-white">
+                <option value="">Semua Gerbang</option>
+                @foreach ($gerbangs as $gerbang)
+                    <option value="{{ $gerbang->nama_gerbang }}">{{ $gerbang->nama_gerbang }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <!-- Filter Shift -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Filter Shift</label>
+            <select id="filterShift"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600 transition-all bg-gray-50 focus:bg-white">
+                <option value="">Semua Shift</option>
+                <option value="1">Shift 1</option>
+                <option value="2">Shift 2</option>
+                <option value="3">Shift 3</option>
+            </select>
+        </div>
+
+        <!-- Tombol Reset Filter -->
+        <div class="flex items-end">
+            <button type="button" id="btnReset"
+                class="w-full text-center px-4 py-2 bg-gray-100 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                Reset Filter
+            </button>
+        </div>
+    </form>
 </div>
 
 {{-- Tabel Data --}}
@@ -38,6 +77,7 @@
         <table class="w-full">
             <thead class="bg-gray-50">
                 <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gerbang</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Shift</th>
@@ -48,16 +88,19 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="bg-white divide-y divide-gray-200" id="laporanTableBody">
                 @forelse($laporans as $laporan)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <tr class="hover:bg-gray-50 data-row">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 iteration-no">
+                        {{ $loop->iteration }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 cell-tanggal" data-tanggal="{{ \Carbon\Carbon::parse($laporan->tanggal)->format('Y-m-d') }}">
                         {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d M Y') }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 cell-gerbang">
                         {{ $laporan->gerbang->nama_gerbang ?? '-' }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm cell-shift">
                         <span class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                             {{ $laporan->shift }}
                         </span>
@@ -71,7 +114,7 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                         {{ number_format($laporan->total_keseluruhan) }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 cell-user">
                         {{ $laporan->user->nama ?? '-' }}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
@@ -102,21 +145,19 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-6 py-8 text-center text-gray-500">
+                    <td colspan="9" class="px-6 py-8 text-center text-gray-500">
                         Tidak ada data laporan
                     </td>
                 </tr>
                 @endforelse
+                <tr id="noResultsRow" class="hidden">
+                    <td colspan="9" class="px-6 py-8 text-center text-gray-500">
+                        Tidak ada data laporan yang sesuai dengan filter/pencarian.
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
-
-    {{-- Pagination --}}
-    @if($laporans->hasPages())
-    <div class="px-6 py-4 border-t border-gray-200">
-        {{ $laporans->links() }}
-    </div>
-    @endif
 </div>
 
 {{-- Detail Modal --}}
@@ -187,72 +228,74 @@
         </div>
     </div>
 </div>
-
-{{-- Filter Modal --}}
-<div id="filterModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fade-in">
-    <div class="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden transform transition-all">
-        <div class="flex items-center justify-between p-5 border-b border-gray-100">
-            <div class="flex items-center gap-2">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                </svg>
-                <h3 class="text-lg font-bold text-gray-800">Saring Data Laporan</h3>
-            </div>
-            <button onclick="closeModal('filterModal')" class="p-1.5 hover:bg-gray-100 text-gray-500 rounded-lg transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-        
-        <form action="{{ route('laporans.index') }}" method="GET" class="p-6 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Tanggal Dari</label>
-                    <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all bg-gray-50 focus:bg-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Tanggal Sampai</label>
-                    <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all bg-gray-50 focus:bg-white">
-                </div>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Pilih Gerbang</label>
-                    <select name="gerbang_id" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all bg-gray-50 focus:bg-white">
-                        <option value="">Semua Gerbang</option>
-                        @foreach($gerbangs as $gerbang)
-                        <option value="{{ $gerbang->id }}" {{ request('gerbang_id') == $gerbang->id ? 'selected' : '' }}>{{ $gerbang->nama_gerbang }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Pilih Shift</label>
-                    <select name="shift" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all bg-gray-50 focus:bg-white">
-                        <option value="">Semua Shift</option>
-                        <option value="Pagi" {{ request('shift') == 'Pagi' ? 'selected' : '' }}>Pagi</option>
-                        <option value="Siang" {{ request('shift') == 'Siang' ? 'selected' : '' }}>Siang</option>
-                        <option value="Malam" {{ request('shift') == 'Malam' ? 'selected' : '' }}>Malam</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                <button type="button" onclick="closeModal('filterModal')" class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                    Batal
-                </button>
-                <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors">
-                    Terapkan Filter
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const filterTanggal = document.getElementById('filterTanggal');
+    const filterGerbang = document.getElementById('filterGerbang');
+    const filterShift = document.getElementById('filterShift');
+    const btnReset = document.getElementById('btnReset');
+    const tableBody = document.getElementById('laporanTableBody');
+    const rows = tableBody ? tableBody.querySelectorAll('tr.data-row') : [];
+    const noResultsRow = document.getElementById('noResultsRow');
+
+    // Live instant filter engine
+    function applyFilters() {
+        const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const gerbangValue = filterGerbang ? filterGerbang.value.toLowerCase().trim() : '';
+        const shiftValue = filterShift ? filterShift.value.toLowerCase().trim() : '';
+        const rawDateValue = filterTanggal ? filterTanggal.value : ''; // YYYY-MM-DD
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const dateAttr = row.querySelector('.cell-tanggal')?.dataset.tanggal || '';
+            const tanggalText = row.querySelector('.cell-tanggal')?.textContent.trim() || '';
+            const gerbangText = row.querySelector('.cell-gerbang')?.textContent.trim().toLowerCase() || '';
+            const shiftText = row.querySelector('.cell-shift')?.textContent.trim().toLowerCase() || '';
+            const fullRowText = row.textContent.toLowerCase();
+
+            // Evaluasi kondisi filter
+            const matchSearch = !searchValue || fullRowText.includes(searchValue);
+            const matchDate = !rawDateValue || dateAttr === rawDateValue || tanggalText.toLowerCase().includes(rawDateValue.toLowerCase());
+            const matchGerbang = !gerbangValue || gerbangText.includes(gerbangValue);
+            const matchShift = !shiftValue || shiftText.includes(shiftValue);
+
+            if (matchSearch && matchDate && matchGerbang && matchShift) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Tampilkan pesan kosong jika tidak ada data yang cocok
+        if (noResultsRow) {
+            noResultsRow.classList.toggle('hidden', visibleCount > 0 || rows.length === 0);
+        }
+    }
+
+    // Event listener langsung saat user mengetik / memilih opsi
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (filterTanggal) filterTanggal.addEventListener('change', applyFilters);
+    if (filterGerbang) filterGerbang.addEventListener('change', applyFilters);
+    if (filterShift) filterShift.addEventListener('change', applyFilters);
+
+    // Tombol Reset Filter
+    if (btnReset) {
+        btnReset.addEventListener('click', function() {
+            if (searchInput) searchInput.value = '';
+            if (filterTanggal) filterTanggal.value = '';
+            if (filterGerbang) filterGerbang.value = '';
+            if (filterShift) filterShift.value = '';
+            applyFilters();
+        });
+    }
+});
+
 function openModal(id) {
     const modal = document.getElementById(id);
     if(modal) {
@@ -281,7 +324,7 @@ function openDetailModal(id, laporan) {
     document.getElementById('detailUser').textContent = laporan.user?.nama || 'System';
     document.getElementById('detailTotal').textContent = (laporan.total_keseluruhan || 0).toLocaleString('id-ID');
 
-    // PENYESUAIAN KEY VARIABEL MASUK (Disamakan dengan Controller)
+    // Detail Masuk
     document.getElementById('totalMasuk').textContent = (laporan.total_masuk || 0).toLocaleString('id-ID');
     document.getElementById('masukGol1').textContent = (laporan.gol1_masuk || 0).toLocaleString('id-ID');
     document.getElementById('masukGol2').textContent = (laporan.gol2_masuk || 0).toLocaleString('id-ID');
@@ -289,7 +332,7 @@ function openDetailModal(id, laporan) {
     document.getElementById('masukGol4').textContent = (laporan.gol4_masuk || 0).toLocaleString('id-ID');
     document.getElementById('masukGol5').textContent = (laporan.gol5_masuk || 0).toLocaleString('id-ID');
 
-    // PENYESUAIAN KEY VARIABEL KELUAR (Disamakan dengan Controller)
+    // Detail Keluar
     document.getElementById('totalKeluar').textContent = (laporan.total_keluar || 0).toLocaleString('id-ID');
     document.getElementById('keluarGol1').textContent = (laporan.gol1_keluar || 0).toLocaleString('id-ID');
     document.getElementById('keluarGol2').textContent = (laporan.gol2_keluar || 0).toLocaleString('id-ID');

@@ -7,9 +7,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
             </button>
-            <div>
-                <h2 class="text-base md:text-lg font-semibold text-gray-800">@yield('page-title', 'Dashboard')</h2>
-                <p class="text-xs md:text-sm text-gray-500 hidden sm:block">Welcome back, {{ auth()->user()->nama ?? auth()->user()->name }}</p>
+
+            <!-- Penambahan Logo & Wrapper Flex -->
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('images/jmto.png') }}" alt="Jasa Marga Logo" class="w-9 h-9 object-contain" />
+                <div>
+                    <h2 class="text-base md:text-lg font-semibold text-gray-800 leading-tight">@yield('page-title', 'Dashboard')</h2>
+                    <p class="text-xs text-gray-500 hidden sm:block">Welcome back, {{ auth()->user()->nama ?? auth()->user()->name }}</p>
+                </div>
             </div>
         </div>
 
@@ -17,7 +22,7 @@
             
             @if(auth()->user()->role == 'manager')
             <div x-data="{ open: false, count: {{ \App\Models\PasswordReset::pending()->count() }} }" class="relative">
-                <button @click="open = !open" class="relative p-2 hover:bg-gray-100 rounded-lg focus:outline-none">
+                <button @click="open = !open" class="relative p-2 hover:bg-gray-100 rounded-lg focus:outline-none transition-colors">
                     <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
                     </svg>
@@ -52,13 +57,13 @@
             @endif
 
             <div x-data="{ open: false }" class="relative">
-                <button @click="open = !open" class="flex items-center gap-2 md:gap-3 px-2 md:px-4 py-2 hover:bg-gray-100 rounded-lg focus:outline-none transition-colors">
+                <button @click="open = !open" class="flex items-center gap-2 md:gap-3 px-2 md:px-3 py-1.5 hover:bg-gray-100 rounded-lg focus:outline-none transition-colors">
                     <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm">
                         {{ substr(auth()->user()->name ?? auth()->user()->nama ?? 'U', 0, 1) }}
                     </div>
                     
                     <div class="text-left hidden md:block">
-                        <p class="text-sm font-medium text-gray-800">{{ auth()->user()->name ?? auth()->user()->nama }}</p>
+                        <p class="text-sm font-medium text-gray-800 leading-tight">{{ auth()->user()->name ?? auth()->user()->nama }}</p>
                         <p class="text-xs text-gray-500">{{ ucfirst(auth()->user()->role) }}</p>
                     </div>
                     
